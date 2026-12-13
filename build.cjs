@@ -1,0 +1,11 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const source = fs.readFileSync(path.join(__dirname, 'model-names.js'), 'utf8');
+new vm.Script(source);
+const url = 'javascript:' + encodeURIComponent(source + '\nvoid 0;').replace(/'/g, '%27');
+if (decodeURIComponent(url.slice(11)) !== source + '\nvoid 0;') throw Error('URL encoding failed');
+fs.writeFileSync(path.join(__dirname, 'ACC-Model-Names.bookmarklet.txt'), url);
+fs.writeFileSync(path.join(__dirname, 'Install.html'), `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>ACC Model Names</title><style>body{font:18px/1.8 Arial;max-width:780px;margin:60px auto;padding:24px;background:#f3f6fa;color:#18334a}a{display:inline-block;background:#0879ae;color:white;padding:14px 25px;border-radius:8px;text-decoration:none}textarea{width:100%;height:130px;direction:ltr}li{margin:12px 0}</style><h1>ACC Model Names</h1><p>اسحب الزر ده لشريط المفضلة:</p><a href="${url}">ACC Model Names</a><ol><li>أظهر شريط المفضلة بـ Ctrl+Shift+B واسحب الزر عليه.</li><li>افتح صفحة Clashes في ACC واضغط المفضلة الجديدة.</li><li>افتح قائمة All models ومرّر فيها، وكمان في الجدول، لاكتشاف الأسماء.</li><li>اكتب الاسم المختصر تحت كل موديل واضغط Tab لتطبيقه على الأسماء المطابقة في الجدول والقائمة.</li></ol><p>مرّر الماوس على الاسم لرؤية النص الكامل المتاح. الأسماء المختصرة محفوظة في نفس المتصفح وعنوان الموقع. الأداة تغيّر العرض محليًا فقط. شغّل المفضلة من جديد بعد تحديث الصفحة. Remove from page يلغي التغييرات الحالية ويحتفظ بالأسماء المحفوظة.</p><p>لو الاسم مقصوص داخل بيانات الصفحة نفسها، الأداة لا تقدر تستنتج الجزء المفقود. النسخة مبنية على الصور وتحتاج تجربة على ACC الفعلي.</p><details><summary>التثبيت اليدوي</summary><p>انسخ النص بالكامل في خانة URL لمفضلة جديدة، وتأكد أنه يبدأ بـ javascript:</p><textarea readonly>${url}</textarea></details></html>`);
+fs.copyFileSync(path.join(__dirname, 'Install.html'), path.join(__dirname, 'index.html'));
+console.log('Built index.html, installer and bookmarklet; JavaScript syntax and URL round-trip passed.');
